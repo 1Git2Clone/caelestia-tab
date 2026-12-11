@@ -12,7 +12,8 @@ with a Zen mod instead, and keeps it live with a small autoconfig script.
    CSS gives the window the same primary tint on a darkened surface as the
    Tree Style Tab sidebar. It also sets Zen's accent (`--zen-primary-color`),
    the toolbar text colour and the colour scheme, so Zen follows light and
-   dark mode.
+   dark mode. It also rebuilds `chrome/zen-themes.css`, the one file Zen
+   compiles its enabled mods into and loads at startup.
 2. **The reload.** Zen only reloads mods when the pref
    `zen.mods.updated-value-observer` flips; that's all its own "update mods"
    does. Nothing outside the browser can flip a pref in a running Zen, so
@@ -21,8 +22,8 @@ with a Zen mod instead, and keeps it live with a small autoconfig script.
    when it changes. It reads that one file and sets that one pref, nothing
    else.
 
-Without the script the mod still applies, but only when Zen starts, or when
-you toggle a mod in Zen's settings.
+Without the script the mod still applies, but only when Zen starts (from the
+compiled file the helper rebuilt), or when you toggle a mod in Zen's settings.
 
 Profiles are found through `profiles.ini` in `~/.config/zen` (current Zen),
 `~/.zen` (older Zen) and `~/.var/app/app.zen_browser.zen/.zen` (the Flatpak).

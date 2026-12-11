@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Zen's window follows the scheme from its next start without the autoconfig script (a Flatpak Zen, say): the helper rebuilds the compiled mods file Zen loads at startup, which Zen itself never did.
+
 ## [0.1.2] - 2026-10-02
 
 ### Added
