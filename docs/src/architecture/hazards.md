@@ -260,3 +260,8 @@ the hard way.
   no autoconfig script to flip it (the Flatpak), never appeared, restart or
   not. The helper rebuilds that file itself now, the way Zen's
   `#writeStylesheet` does (Zen 1.26b's `ZenMods.mjs`, 2026-12-11).
+- **No Forgejo runner.** It was turned off to save its monthly cost, so
+  `.forgejo/workflows` runs stay `waiting` forever and a push to `main`
+  creates none. CI and releases run on the GitHub mirror's twins in
+  `.github/workflows`, which see a commit only once the push mirror has
+  synced it (2026-12-11).

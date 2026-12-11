@@ -20,6 +20,14 @@ one; `nix.yml`, the flake's build, only when `flake.nix`, `flake.lock`,
 scratch; `pages.yml` when `docs/` does; and `release.yml` (see
 [Releasing](#releasing)).
 
+The Forgejo runner is off, so the GitHub mirror runs them: `.github/workflows/`
+holds twins of `ci.yml`, `nix.yml` and `release.yml` on `ubuntu-latest` with
+Nix. Forgejo only reads that directory when `.forgejo/workflows/` is absent, so
+each forge runs its own. The GitHub `release.yml` publishes the tag's release
+on GitHub; the Forgejo one, with no runner, is published by hand with the same
+zips and notes. `pages.yml` has no twin: the VPS pulls the handbook from
+Forgejo's artifact.
+
 ## The layout
 
 ```text

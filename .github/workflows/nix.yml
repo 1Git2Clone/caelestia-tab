@@ -1,0 +1,27 @@
+# Twin of .forgejo/workflows/nix.yml for the GitHub mirror (see ci.yml).
+name: Nix
+
+on:
+  push:
+    branches: [main]
+    paths: [flake.nix, flake.lock, Cargo.toml, Cargo.lock, .github/workflows/nix.yml]
+  pull_request:
+    branches: [main]
+    paths: [flake.nix, flake.lock, Cargo.toml, Cargo.lock, .github/workflows/nix.yml]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  nix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24 # v31.11.1
+      # Builds the helper the way a flake user gets it, manifest included.
+      - run: nix build -L .#default && test -s result/lib/mozilla/native-messaging-hosts/caelestia_tab.json
