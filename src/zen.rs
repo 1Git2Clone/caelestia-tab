@@ -1,6 +1,7 @@
 //! Zen's own window. Zen ignores the WebExtension theme API, so its colours
 //! go in as a Zen mod: CSS in each profile, which the helper rewrites on every
-//! scheme change. Zen reloads mods live only when a pref flips; the autoconfig
+//! scheme change, along with Zen's compiled mods file, which Zen loads at
+//! startup. Zen reloads mods live only when a pref flips; the autoconfig
 //! script in zen/ (installed by `install-zen`) does that when the file changes.
 
 use std::fs;
@@ -143,6 +144,42 @@ fn write_mod(profile: &Path, css: &str) -> io::Result<()> {
         );
         fs::write(&registry, serde_json::to_string(&mods)?)?;
     }
+    write_stylesheet(profile, &mods)
+}
+
+/// Zen loads its mods from one compiled file, `chrome/zen-themes.css`, and
+/// rebuilds it only when its update pref flips: not at startup, so without the
+/// autoconfig script (a Flatpak, say) a new or changed mod never showed. This
+/// writes it the way Zen's rebuild does: each enabled mod's chrome.css, in the
+/// registry's order, under Zen's comment header.
+fn write_stylesheet(profile: &Path, mods: &Map<String, Value>) -> io::Result<()> {
+    let mut out = String::from("/* Zen mods, compiled by caelestia-tab as Zen compiles them. */\n");
+    for (key, m) in mods {
+        if m["enabled"] == false {
+            continue;
+        }
+        let id = m["id"].as_str().unwrap_or(key);
+        // A mod Zen hasn't downloaded yet has no file; Zen would skip it too.
+        let Ok(css) = fs::read_to_string(
+            profile
+                .join("chrome/zen-themes")
+                .join(id)
+                .join("chrome.css"),
+        ) else {
+            continue;
+        };
+        let field = |k: &str| m[k].as_str().unwrap_or_default().to_owned();
+        out += &format!(
+            "\n/* Name: {} */\n/* Description: {} */\n/* Author: @{} */\n{css}",
+            field("name"),
+            field("description"),
+            field("author")
+        );
+    }
+    let file = profile.join("chrome/zen-themes.css");
+    if fs::read_to_string(&file).ok().as_deref() != Some(out.as_str()) {
+        fs::write(&file, out)?;
+    }
     Ok(())
 }
 
@@ -229,6 +266,11 @@ mod tests {
                 .unwrap();
         assert_eq!(mods["other"]["id"], "other", "the user's own mods stay");
         assert_eq!(mods[MOD]["enabled"], true);
+        // Compiled for Zen to load at startup; "other" has no file, so it's left out.
+        let compiled = fs::read_to_string(dir.join("chrome/zen-themes.css")).unwrap();
+        assert!(compiled.contains("/* Name: caelestia-tab */"));
+        assert!(compiled.contains(&css));
+        assert!(!compiled.contains("other"));
 
         // Disabled by the user: stays disabled on the next write.
         fs::write(
@@ -241,6 +283,8 @@ mod tests {
             serde_json::from_str(&fs::read_to_string(dir.join("zen-themes.json")).unwrap())
                 .unwrap();
         assert_eq!(mods[MOD]["enabled"], false);
+        let compiled = fs::read_to_string(dir.join("chrome/zen-themes.css")).unwrap();
+        assert!(!compiled.contains(&css), "a disabled mod isn't compiled in");
         fs::remove_dir_all(&dir).unwrap();
     }
 }

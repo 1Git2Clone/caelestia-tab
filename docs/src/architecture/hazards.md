@@ -253,3 +253,10 @@ the hard way.
   refusal may come from elsewhere (the deployed config, Forgejo, or
   cloudflared, updated that evening); unconfirmed. Publish prints the reply
   now, and the release dry run prints the headers too (2026-10-02).
+- **Zen doesn't compile its mods at startup.** `ZenMods.init()` only loads
+  `chrome/zen-themes.css` as it is; the file is rebuilt from
+  `zen-themes.json` and each mod's `chrome.css` only when
+  `zen.mods.updated-value-observer` flips. A mod registered from outside, with
+  no autoconfig script to flip it (the Flatpak), never appeared, restart or
+  not. The helper rebuilds that file itself now, the way Zen's
+  `#writeStylesheet` does (Zen 1.26b's `ZenMods.mjs`, 2026-12-11).
